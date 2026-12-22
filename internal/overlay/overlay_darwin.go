@@ -28,7 +28,8 @@ static NSString *gCancelKeyLabel = nil;
 extern void goOverlayStopClicked(void);
 extern void goOverlayCancelClicked(void);
 
-// Draw waveform to an NSImage using real audio levels
+// Draw waveform to an owned NSImage using real audio levels. The caller must
+// release it after assigning it to the image view, which retains the image.
 static NSImage* drawWaveformImage(float phase, CGFloat width, CGFloat height) {
     NSImage *image = [[NSImage alloc] initWithSize:NSMakeSize(width, height)];
     [image lockFocus];
@@ -234,6 +235,7 @@ static void animationTick(void) {
     gWaveformPhase += 0.15;
     NSImage *img = drawWaveformImage(gWaveformPhase, 340, 35);
     [gWaveformImageView setImage:img];
+    [img release];
 }
 
 // Show the overlay
@@ -250,6 +252,7 @@ static void showOverlay(void) {
         // Initial waveform
         NSImage *img = drawWaveformImage(0, 340, 35);
         [gWaveformImageView setImage:img];
+        [img release];
         
         // Start animation timer
         if (gAnimationTimer == nil) {
@@ -308,6 +311,7 @@ static void hideOverlay(void) {
             [gAnimationTimer invalidate];
             gAnimationTimer = nil;
         }
+        [gWaveformImageView setImage:nil];
         
         if (gButtonMonitor != nil) {
             [NSEvent removeMonitor:gButtonMonitor];
@@ -337,6 +341,7 @@ static void destroyOverlay(void) {
             [gAnimationTimer invalidate];
             gAnimationTimer = nil;
         }
+        [gWaveformImageView setImage:nil];
         
         if (gButtonMonitor != nil) {
             [NSEvent removeMonitor:gButtonMonitor];
